@@ -1,4 +1,6 @@
 (() => {
+  // Resolved against this file, so pages that load app.js from a CDN get the matching generator.
+  const generator = import(new URL("generate.js", document.currentScript.src).href);
   const PRODUCT =
     (document.body && document.body.getAttribute("data-product")) ||
     location.pathname.replace(/\/+$/, "").split("/").filter(Boolean).pop() ||
@@ -70,138 +72,9 @@
     a.click();
     URL.revokeObjectURL(u);
   };
-  function defaults() {
-    const v = {};
-    for (const f of state.schema.fields) if (f.default != null) v[f.id] = f.default;
-    const p = state.schema.presets && state.schema.presets[0];
-    if (p && p.values) Object.assign(v, p.values);
-    return v;
-  }
   async function gen() {
-    // lightweight client generate
-    const schema = state.schema,
-      enabled = [...state.enabled],
-      values = state.values;
-    const en = new Set(enabled);
-    const fmt = schema.format || "toml";
-    if (fmt === "json") {
-      const root = { $schema: "https://opencode.ai/config.json", _comment: "OpenCode Titanium" };
-      for (const f of schema.fields) {
-        if (!en.has(f.id) || values[f.id] == null || values[f.id] === "") continue;
-        const parts = f.path.split(".");
-        let cur = root;
-        for (let i = 0; i < parts.length - 1; i++) {
-          cur[parts[i]] = cur[parts[i]] || {};
-          cur = cur[parts[i]];
-        }
-        let v = values[f.id];
-        if (f.type === "string-list" && typeof v === "string")
-          v = v
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        if (f.id === "autoupdate") {
-          if (v === "true") v = true;
-          else if (v === "false") v = false;
-        }
-        cur[parts[parts.length - 1]] = v;
-      }
-      if (en.has("default_agent"))
-        root.agent = {
-          build: { description: "Titanium build", prompt: "Ship working code." },
-          plan: { description: "Plan", prompt: "Plan first." },
-          scout: { description: "Scout", prompt: "Research." },
-        };
-      const config = JSON.stringify(root, null, 2);
-      return {
-        config,
-        toml: config,
-        env: "export OPENCODE_EXPERIMENTAL=1\n",
-        cli: "opencode\n",
-        markdown: "# OpenCode Titanium\n",
-      };
-    }
-    const lines = [];
-    const sections = {};
-    for (const f of schema.fields) {
-      if (!en.has(f.id) || values[f.id] == null || values[f.id] === "") continue;
-      let formatted;
-      const v = values[f.id];
-      if (f.type === "boolean") formatted = v ? "true" : "false";
-      else if (f.type === "number") formatted = String(v);
-      else if (f.type === "string-list") {
-        const list = Array.isArray(v)
-          ? v
-          : String(v)
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean);
-        if (!list.length) continue;
-        formatted = "[" + list.map((s) => JSON.stringify(s)).join(", ") + "]";
-      } else {
-        const s = String(v);
-        if (s.includes("\n")) {
-          formatted = '"""\n' + s.replaceAll("\\", "\\\\").replaceAll('"""', '\\"""') + '\n"""';
-        } else {
-          formatted = JSON.stringify(s);
-        }
-      }
-      if (f.section) (sections[f.section] ||= []).push(f.path.split(".").pop() + " = " + formatted);
-      else if (f.id.startsWith("provider.") && f.id !== "provider.id") {
-        const pid = values["provider.id"] || "custom";
-        (sections["model_providers." + pid] ||= []).push(
-          f.id.replace("provider.", "") + " = " + formatted,
-        );
-      } else if (f.id !== "provider.id") lines.push(f.path + " = " + formatted);
-    }
-    let out = "# Generated Titanium config\n\n" + lines.join("\n") + "\n\n";
-    for (const [sec, ls] of Object.entries(sections))
-      out += "[" + sec + "]\n" + ls.join("\n") + "\n\n";
-    if ((schema.product || "") === "grok") {
-      // Titanium host marketplaces as [[marketplace.sources]] tables
-      const mkt = [];
-      if (en.has("marketplace.source.xai") && values["marketplace.source.xai"]) {
-        mkt.push({ name: "xAI Official", git: String(values["marketplace.source.xai"]) });
-      }
-      if (
-        en.has("marketplace.source.grok_marketplace") &&
-        values["marketplace.source.grok_marketplace"]
-      ) {
-        mkt.push({
-          name: "grok-marketplace",
-          git: String(values["marketplace.source.grok_marketplace"]),
-        });
-      }
-      if (en.has("marketplace.source.ds4cc") && values["marketplace.source.ds4cc"]) {
-        mkt.push({ name: "ds4cc-marketplace", git: String(values["marketplace.source.ds4cc"]) });
-      }
-      for (const m of mkt) {
-        out +=
-          "[[marketplace.sources]]\nname = " +
-          JSON.stringify(m.name) +
-          "\ngit = " +
-          JSON.stringify(m.git) +
-          "\n\n";
-      }
-      // strip broken dotted marketplace.sources.* keys if emitted
-      out = out.replace(/^marketplace\.sources\.[^\n]+\n/gm, "");
-    }
-    if ((schema.product || "") === "codex") {
-      out += "[profiles.titanium]\n";
-      if (en.has("model") && values.model)
-        out += "model = " + JSON.stringify(String(values.model)) + "\n";
-      if (en.has("approval_policy") && values.approval_policy)
-        out += "approval_policy = " + JSON.stringify(String(values.approval_policy)) + "\n";
-      if (en.has("sandbox_mode") && values.sandbox_mode)
-        out += "sandbox_mode = " + JSON.stringify(String(values.sandbox_mode)) + "\n";
-    }
-    return {
-      config: out,
-      toml: out,
-      env: "# env\n",
-      cli: schema.product === "codex" ? "codex --profile titanium\n" : "grok\n",
-      markdown: "# Ref\n",
-    };
+    const { generatePatch } = await generator;
+    return generatePatch(state.schema, state.enabled, state.values);
   }
   function sw(on, name) {
     return `<label class="switch"><input type="checkbox"${on ? " checked" : ""}${name ? ` aria-label="${esc(name)}"` : ""} /><span class="track"><span class="thumb"></span></span></label>`;
@@ -280,7 +153,7 @@
     const path = state.schema.configPath || state.schema.config_path || "";
     const p = (t, s, c) =>
       `<div class="panel preview-panel"><header><div><strong>${t}</strong><p>${s}</p></div><div class="row"><button type="button" class="btn outline sm" data-copy="1">Copy</button><button type="button" class="btn sm" data-dl="1">Download</button></div></header><pre>${esc(c)}</pre></div>`;
-    return `<div class="preview-grid">${p(cfgName, path, g.toml || g.config)}${p("env", "exports", g.env)}${p("cli", "launch", g.cli)}${p("markdown", "reference", g.markdown)}</div>`;
+    return `<div class="preview-grid">${p(cfgName, path, g.config)}${p("env", "exports", g.env)}${p("cli", "launch", g.cli)}${p("markdown", "reference", g.markdown)}</div>`;
   }
   function reference() {
     const s = state.schema;
@@ -334,14 +207,17 @@
     const n = state.enabled.size;
     const title = state.schema.productTitle || state.schema.product_title || "Config builder";
     const tag = state.schema.productTagline || state.schema.product_tagline || "";
-    const note = state.schema.versionNote || state.schema.version_note || "pure Rust";
+    const note = state.schema.versionNote || state.schema.version_note || "";
     const tab = (id, lab) =>
       `<button type="button" class="btn pill ${state.tab === id ? "active" : ""}" data-tab="${id}" aria-pressed="${state.tab === id}">${lab}</button>`;
     let body =
       state.tab === "builder" ? builder() : state.tab === "preview" ? await preview() : reference();
     const focus = focusKey(root);
-    root.innerHTML = `<header class="app"><div class="wrap"><div class="header-top"><div style="min-width:0"><div class="eyebrow"><a href="${BASE || "/"}" style="color:inherit;text-decoration:none">← hub</a> · ${esc(title)} · Rust</div><h1>${esc(title)}</h1><p class="lede">${linkify(esc(tag))}</p>${state.product === "codex" ? `<p class="lede" style="margin-top:6px"><strong>Optimal with <a href="https://github.com/VeigaPunk/xbrd-spark" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Sekhmet</a></strong> (<code>sekhmet</code> / <code>xbrd-spark</code> · up to 64 concurrent · pairs with <a href="https://github.com/VeigaPunk/codex-titanium" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">codex-titanium</a>)</p>` : state.product === "grok" ? `<p class="lede" style="margin-top:6px"><strong>Titanium preset</strong> ships xbgst-stack marketplaces + always-approve · hard-ban <code>general-purpose</code>/<code>explore</code> via <a href="https://github.com/VeigaPunk/grok-build-livepatch" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">grok-build-livepatch</a> · full-tool alias <code>agent</code> · <a href="${BASE}static/recommended-grok-config.toml" style="color:inherit;text-decoration:underline">download recommended config.toml</a></p>` : `<p class="lede" style="margin-top:4px">JetBrainsMonoNL Nerd Font Mono · ${esc(note)}</p>`}</div><div class="row"><button type="button" class="btn secondary sm" data-action="download-md">Download .md</button><button type="button" class="btn sm" data-action="download-toml">Download patch</button></div></div><div class="tabs">${tab("builder", "Builder")}${tab("preview", "Preview")}${tab("reference", "Reference")}<span class="badge hide-sm ml-auto">${n} in patch</span></div></div></header><main class="wrap">${body}</main><footer class="app">${esc(note)} · JetBrainsMonoNL Nerd Font Mono</footer>`;
+    const sidebarTop = $(".sidebar", root)?.scrollTop;
+    const intro = `<p class="lede">${linkify(esc(tag))}</p>${state.product === "codex" ? `<p class="lede" style="margin-top:6px"><strong>Optimal with <a href="https://github.com/VeigaPunk/xbrd-spark" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Sekhmet</a></strong> (<code>sekhmet</code> / <code>xbrd-spark</code> · up to 64 concurrent · pairs with <a href="https://github.com/VeigaPunk/codex-titanium" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">codex-titanium</a>)</p>` : state.product === "grok" ? `<p class="lede" style="margin-top:6px"><strong>Titanium preset</strong> ships xbgst-stack marketplaces + always-approve · hard-ban <code>general-purpose</code>/<code>explore</code> via <a href="https://github.com/VeigaPunk/grok-build-livepatch" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">grok-build-livepatch</a> · full-tool alias <code>agent</code> · <a href="${BASE}static/recommended-grok-config.toml" style="color:inherit;text-decoration:underline">download recommended config.toml</a></p>` : ""}`;
+    root.innerHTML = `<header class="app"><div class="wrap"><div class="header-bar"><div class="title"><div class="eyebrow"><a href="${BASE || "/"}" style="color:inherit;text-decoration:none">← hub</a></div><h1>${esc(title)}</h1></div><div class="tabs">${tab("builder", "Builder")}${tab("preview", "Preview")}${tab("reference", "Reference")}<span class="badge hide-sm">${n} in patch</span></div><div class="row hide-sm"><button type="button" class="btn secondary sm" data-action="download-md">Download .md</button><button type="button" class="btn sm" data-action="download-toml">Download patch</button></div></div></div></header><main class="wrap"><div class="intro">${intro}</div>${body}</main><footer class="app">${esc(note)}</footer>`;
     bind(root);
+    if (sidebarTop) $(".sidebar", root)?.scrollTo(0, sidebarTop);
     restoreFocus(root, focus);
   }
   function bind(root) {
@@ -389,7 +265,7 @@
           render();
         } else if (a === "reset") {
           state.enabled = new Set(state.schema.presets[0].enabled);
-          state.values = defaults();
+          state.values = defaultValues(state.schema);
           state.activePreset = state.schema.presets[0].id;
           toast("Reset");
           render();
@@ -398,9 +274,7 @@
           render();
         } else if (a === "download-toml") {
           const g = await gen();
-          const name = state.schema.format === "json" ? "opencode.json" : "config.toml";
-          const mime = state.schema.format === "json" ? "application/json" : "application/toml";
-          dl(name, g.toml || g.config, mime);
+          dl(g.filename, g.config, g.mime);
         } else if (a === "download-md") {
           const g = await gen();
           dl(state.product + "-config-reference.md", g.markdown, "text/markdown");
@@ -444,7 +318,7 @@
         state.searchTimer = setTimeout(render, 120);
       });
     $$(".preview-panel", root).forEach((panel, i) => {
-      const keys = ["toml", "env", "cli", "markdown"];
+      const keys = ["config", "env", "cli", "markdown"];
       const isJson = state.schema && state.schema.format === "json";
       const files = [
         [
@@ -455,8 +329,7 @@
         ["launch.sh", "text/plain"],
         [state.product + "-config-reference.md", "text/markdown"],
       ];
-      let content = (window.__gen && window.__gen[keys[i]]) || "";
-      if (i === 0 && !content && window.__gen) content = window.__gen.config || "";
+      const content = window.__gen?.[keys[i]] ?? "";
       const btns = $$("button", panel);
       if (btns[0])
         btns[0].addEventListener("click", async () => {
@@ -470,6 +343,7 @@
       if (btns[1]) btns[1].addEventListener("click", () => dl(files[i][0], content, files[i][1]));
     });
   }
+  let defaultValues;
   (async () => {
     // The static schema ships with every page; the API is only a fallback.
     const load = async (url) => {
@@ -483,10 +357,11 @@
       }),
     );
     state.schema = schema;
+    ({ defaultValues } = await generator);
     if (state.schema.cli_flags) state.schema.cliFlags = state.schema.cli_flags;
     if (state.schema.env_vars) state.schema.envVars = state.schema.env_vars;
     state.enabled = new Set(state.schema.presets[0].enabled);
-    state.values = defaults();
+    state.values = defaultValues(schema);
     state.activePreset = state.schema.presets[0].id;
     await render();
   })().catch((e) => {
