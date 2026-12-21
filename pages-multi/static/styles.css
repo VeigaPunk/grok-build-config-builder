@@ -216,7 +216,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
   }
 }
 .sidebar .panel, .mobile-strip .panel { padding: 16px; margin-bottom: 16px; }
-.sidebar h3, .section-label {
+.sidebar .panel-title, .section-label {
   margin: 0 0 8px;
   font-size: 11px;
   font-weight: 500;
@@ -236,7 +236,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 }
 .preset-btn:hover { border-color: var(--border-strong); }
 .preset-btn strong { display: block; font-size: 13px; }
-.preset-btn span { display: block; margin-top: 2px; font-size: 11px; color: var(--fg-muted); }
+.preset-btn span { display: block; overflow-wrap: anywhere; margin-top: 2px; font-size: 11px; color: var(--fg-muted); }
 
 .mobile-strip { display: block; min-width: 0; }
 @media (min-width: 1024px) { .mobile-strip { display: none; } }
@@ -311,7 +311,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
   transition: background 150ms, opacity 150ms;
 }
 .field.on { background: var(--bg-elevated); }
-.field.off { background: color-mix(in oklab, var(--bg) 40%, transparent); opacity: 0.85; }
+.field.off { background: color-mix(in oklab, var(--bg) 40%, transparent); }
 .field-row { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
 .field-main { min-width: 0; flex: 1; }
 .field-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

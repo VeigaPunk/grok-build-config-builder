@@ -199,7 +199,7 @@
       config: out,
       toml: out,
       env: "# env\n",
-      cli: schema.product === "codex" ? "codex --profile titanium\n" : "opencode\n",
+      cli: schema.product === "codex" ? "codex --profile titanium\n" : "grok\n",
       markdown: "# Ref\n",
     };
   }
@@ -215,13 +215,13 @@
         c = `<div class="field-controls row">${sw(!!val, f.label + " value (" + f.path + ")")}<span style="font-size:13px;color:var(--fg-muted)">${val ? "true" : "false"}</span></div>`;
       } else if (f.type === "enum" && f.options) {
         const cur = String(val ?? f.default ?? f.options[0]);
-        c = `<div class="field-controls"><select data-field="${f.id}">${f.options.map((o) => `<option value="${esc(o)}"${cur === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+        c = `<div class="field-controls"><select data-field="${f.id}" aria-label="${esc(f.label)}">${f.options.map((o) => `<option value="${esc(o)}"${cur === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
       } else if (f.type === "string-list") {
         const v = Array.isArray(val) ? val.join(", ") : (val ?? "");
-        c = `<div class="field-controls"><input type="text" data-field="${f.id}" data-list="1" value="${esc(String(v))}" /></div>`;
+        c = `<div class="field-controls"><input type="text" data-field="${f.id}" aria-label="${esc(f.label)}, comma separated" data-list="1" value="${esc(String(v))}" /></div>`;
       } else {
         const t = f.type === "number" ? "number" : "text";
-        c = `<div class="field-controls"><input type="${t}" data-field="${f.id}" value="${esc(val == null ? "" : String(val))}" /></div>`;
+        c = `<div class="field-controls"><input type="${t}" data-field="${f.id}" aria-label="${esc(f.label)}" value="${esc(val == null ? "" : String(val))}" /></div>`;
       }
     }
     return `<div class="field ${on ? "on" : "off"}" data-id="${f.id}"><div class="field-row">${sw(on, (on ? "Remove " : "Include ") + f.label + " (" + f.path + ")")}<div class="field-main"><div class="field-title"><span>${esc(f.label)}</span>${f.recommended ? `<span class="badge success">recommended</span>` : ""}<code>${esc(f.path)}</code></div><p>${esc(f.description)}</p>${f.env || f.cli ? `<div class="field-meta">${f.env ? `<code>env ${esc(f.env)}</code>` : ""}${f.cli ? `<code>cli ${esc(f.cli)}</code>` : ""}</div>` : ""}${c}</div></div></div>`;
@@ -266,7 +266,7 @@
         return `<section class="panel group ${col ? "collapsed" : ""}"><button type="button" class="group-head" data-toggle-group="${group.id}" aria-expanded="${!col}"><div><h2>${esc(group.title)}</h2><p>${esc(group.description)}</p></div><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="group-body">${fields.map(fieldHtml).join("")}</div></section>`;
       })
       .join("");
-    return `<div class="layout"><div class="mobile-strip"><div class="mobile-presets">${mpres}</div><div class="row" style="margin-top:12px"><button type="button" class="btn outline sm" data-action="enable-all">Include all</button><button type="button" class="btn outline sm" data-action="clear">Clear</button><button type="button" class="btn ghost sm" data-action="reset">Reset</button></div></div><aside class="sidebar"><div class="panel"><h3>Presets</h3>${presets}</div><div class="panel"><h3>Bulk</h3><button type="button" class="btn outline sm" style="width:100%;margin-bottom:8px" data-action="enable-all">Include all</button><button type="button" class="btn outline sm" style="width:100%;margin-bottom:8px" data-action="clear">Clear all</button><button type="button" class="btn ghost sm" style="width:100%" data-action="reset">Reset defaults</button></div><div class="panel"><h3>Sections</h3><button type="button" class="btn ghost sm" data-group="all" style="width:100%;justify-content:flex-start;border-radius:8px">All sections</button>${secs}</div></aside><div style="min-width:0"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="search" type="search" placeholder="Search settings" id="search" value="${esc(state.query)}" /></div>${groups.length ? body : `<div class="panel" style="padding:32px;text-align:center;color:var(--fg-muted)">No matches.</div>`}<div class="sticky-bar"><button type="button" class="btn" data-action="download-toml">Download patch</button><button type="button" class="btn secondary" data-action="tab-preview">Preview</button></div></div></div>`;
+    return `<div class="layout"><div class="mobile-strip"><div class="mobile-presets">${mpres}</div><div class="row" style="margin-top:12px"><button type="button" class="btn outline sm" data-action="enable-all">Include all</button><button type="button" class="btn outline sm" data-action="clear">Clear</button><button type="button" class="btn ghost sm" data-action="reset">Reset</button></div></div><aside class="sidebar"><div class="panel"><h2 class="panel-title">Presets</h2>${presets}</div><div class="panel"><h2 class="panel-title">Bulk</h2><button type="button" class="btn outline sm" style="width:100%;margin-bottom:8px" data-action="enable-all">Include all</button><button type="button" class="btn outline sm" style="width:100%;margin-bottom:8px" data-action="clear">Clear all</button><button type="button" class="btn ghost sm" style="width:100%" data-action="reset">Reset defaults</button></div><div class="panel"><h2 class="panel-title">Sections</h2><button type="button" class="btn ghost sm" data-group="all" style="width:100%;justify-content:flex-start;border-radius:8px">All sections</button>${secs}</div></aside><div style="min-width:0"><div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input class="search" type="search" placeholder="Search settings" aria-label="Search settings" id="search" value="${esc(state.query)}" /></div>${groups.length ? body : `<div class="panel" style="padding:32px;text-align:center;color:var(--fg-muted)">No matches.</div>`}<div class="sticky-bar"><button type="button" class="btn" data-action="download-toml">Download patch</button><button type="button" class="btn secondary" data-action="tab-preview">Preview</button></div></div></div>`;
   }
   async function preview() {
     let g;
@@ -304,6 +304,30 @@
       .join("");
     return `<div><div class="row" style="justify-content:space-between;margin-bottom:16px"><p style="margin:0;color:var(--fg-muted);font-size:13px">Reference · ${esc(s.configPath || s.config_path || "")}</p><button type="button" class="btn secondary sm" data-action="download-md">Download .md</button></div><article class="panel ref-article"><section><h2>Subcommands</h2><div style="display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${subs}</div></section><section><h2>Flags</h2><div class="table-scroll"><table><thead><tr><th>Flag</th><th>Cat</th><th>Desc</th></tr></thead><tbody>${flags}</tbody></table></div></section><section><h2>Env</h2><div class="table-scroll"><table><thead><tr><th>Var</th><th>Cat</th><th>Desc</th></tr></thead><tbody>${envs}</tbody></table></div></section></article></div>`;
   }
+  // render() replaces the whole tree, so remember which control had focus.
+  const FOCUS_ATTRS = ["id", "data-tab", "data-preset", "data-group", "data-toggle-group", "data-action", "data-field"];
+  function focusKey(root) {
+    const el = document.activeElement;
+    if (!el || !root.contains(el)) return null;
+    const attr = FOCUS_ATTRS.find((a) => el.hasAttribute(a));
+    const field = el.closest(".field");
+    let sel = null;
+    if (attr) sel = `[${attr}="${CSS.escape(el.getAttribute(attr))}"]`;
+    else if (field)
+      sel = `.field[data-id="${CSS.escape(field.getAttribute("data-id"))}"] input[type="checkbox"]`;
+    if (!sel) return null;
+    return {
+      sel,
+      index: $$(sel, root).indexOf(el),
+      caret: el.type === "search" ? el.selectionStart : null,
+    };
+  }
+  function restoreFocus(root, key) {
+    const el = key && $$(key.sel, root)[key.index];
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    if (key.caret != null) el.setSelectionRange(key.caret, key.caret);
+  }
   async function render() {
     const root = $("#app");
     if (!root || !state.schema) return;
@@ -315,8 +339,10 @@
       `<button type="button" class="btn pill ${state.tab === id ? "active" : ""}" data-tab="${id}" aria-pressed="${state.tab === id}">${lab}</button>`;
     let body =
       state.tab === "builder" ? builder() : state.tab === "preview" ? await preview() : reference();
-    root.innerHTML = `<header class="app"><div class="wrap"><div class="header-top"><div style="min-width:0"><div class="eyebrow"><a href="${BASE || "/"}" style="color:inherit;text-decoration:none">← hub</a> · ${esc(title)} · Rust</div><h1>${esc(title)}</h1><p class="lede">${linkify(esc(tag))}</p>${state.product === "codex" ? `<p class="lede" style="margin-top:6px"><strong>Optimal with <a href="https://github.com/VeigaPunk/xbrd-spark" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Sekhmet</a></strong> (<code>sekhmet</code> / <code>xbrd-spark</code> · up to 64 concurrent · pairs with <a href="https://github.com/VeigaPunk/codex-titanium" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">codex-titanium</a>)</p>` : state.product === "grok" ? `<p class="lede" style="margin-top:6px"><strong>Titanium preset</strong> ships xbgst-stack marketplaces + always-approve · hard-ban <code>general-purpose</code>/<code>explore</code> via <a href="https://github.com/VeigaPunk/grok-build-livepatch" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">grok-build-livepatch</a> · full-tool alias <code>agent</code> · <a href="../static/recommended-grok-config.toml" style="color:inherit;text-decoration:underline">download recommended config.toml</a></p>` : `<p class="lede" style="opacity:.7;margin-top:4px">JetBrainsMonoNL Nerd Font Mono · ${esc(note)}</p>`}</div><div class="row"><button type="button" class="btn secondary sm" data-action="download-md">Download .md</button><button type="button" class="btn sm" data-action="download-toml">Download patch</button></div></div><div class="tabs">${tab("builder", "Builder")}${tab("preview", "Preview")}${tab("reference", "Reference")}<span class="badge hide-sm ml-auto">${n} in patch</span></div></div></header><main class="wrap">${body}</main><footer class="app">${esc(note)} · JetBrainsMonoNL Nerd Font Mono</footer>`;
+    const focus = focusKey(root);
+    root.innerHTML = `<header class="app"><div class="wrap"><div class="header-top"><div style="min-width:0"><div class="eyebrow"><a href="${BASE || "/"}" style="color:inherit;text-decoration:none">← hub</a> · ${esc(title)} · Rust</div><h1>${esc(title)}</h1><p class="lede">${linkify(esc(tag))}</p>${state.product === "codex" ? `<p class="lede" style="margin-top:6px"><strong>Optimal with <a href="https://github.com/VeigaPunk/xbrd-spark" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Sekhmet</a></strong> (<code>sekhmet</code> / <code>xbrd-spark</code> · up to 64 concurrent · pairs with <a href="https://github.com/VeigaPunk/codex-titanium" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">codex-titanium</a>)</p>` : state.product === "grok" ? `<p class="lede" style="margin-top:6px"><strong>Titanium preset</strong> ships xbgst-stack marketplaces + always-approve · hard-ban <code>general-purpose</code>/<code>explore</code> via <a href="https://github.com/VeigaPunk/grok-build-livepatch" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">grok-build-livepatch</a> · full-tool alias <code>agent</code> · <a href="${BASE}static/recommended-grok-config.toml" style="color:inherit;text-decoration:underline">download recommended config.toml</a></p>` : `<p class="lede" style="margin-top:4px">JetBrainsMonoNL Nerd Font Mono · ${esc(note)}</p>`}</div><div class="row"><button type="button" class="btn secondary sm" data-action="download-md">Download .md</button><button type="button" class="btn sm" data-action="download-toml">Download patch</button></div></div><div class="tabs">${tab("builder", "Builder")}${tab("preview", "Preview")}${tab("reference", "Reference")}<span class="badge hide-sm ml-auto">${n} in patch</span></div></div></header><main class="wrap">${body}</main><footer class="app">${esc(note)} · JetBrainsMonoNL Nerd Font Mono</footer>`;
     bind(root);
+    restoreFocus(root, focus);
   }
   function bind(root) {
     $$("[data-tab]", root).forEach((el) =>
@@ -364,6 +390,7 @@
         } else if (a === "reset") {
           state.enabled = new Set(state.schema.presets[0].enabled);
           state.values = defaults();
+          state.activePreset = state.schema.presets[0].id;
           toast("Reset");
           render();
         } else if (a === "tab-preview") {
@@ -411,11 +438,10 @@
     });
     const search = $("#search", root);
     if (search)
-      search.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          state.query = search.value;
-          render();
-        }
+      search.addEventListener("input", () => {
+        state.query = search.value;
+        clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(render, 120);
       });
     $$(".preview-panel", root).forEach((panel, i) => {
       const keys = ["toml", "env", "cli", "markdown"];
@@ -445,20 +471,17 @@
     });
   }
   (async () => {
-    let schema = null;
-    // Prefer static schema (GH Pages). Only try API when not on github.io static host.
-    const onPages = /github\.io$/i.test(location.hostname) || location.protocol === "file:";
-    if (!onPages) {
-      try {
-        const ar = await fetch("/api/" + state.product + "/schema");
-        if (ar.ok) schema = await ar.json();
-      } catch (_) {}
-    }
-    if (!schema) {
-      const r = await fetch(SCHEMA_URL);
-      if (!r.ok) throw new Error("schema " + r.status + " " + SCHEMA_URL);
-      schema = await r.json();
-    }
+    // The static schema ships with every page; the API is only a fallback.
+    const load = async (url) => {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("schema " + r.status + " " + url);
+      return r.json();
+    };
+    const schema = await load(SCHEMA_URL).catch((err) =>
+      load("/api/" + state.product + "/schema").catch(() => {
+        throw err;
+      }),
+    );
     state.schema = schema;
     if (state.schema.cli_flags) state.schema.cliFlags = state.schema.cli_flags;
     if (state.schema.env_vars) state.schema.envVars = state.schema.env_vars;
