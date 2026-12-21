@@ -2,7 +2,7 @@
 
 Interactive config builders for **Grok Build**, **Codex Titanium**, and **OpenCode Titanium**.
 
-> **Pinned release:** [v2.0.0](https://github.com/VeigaPunk/grok-build-config-builder/releases/tag/v2.0.0) · catalog **2.0.2** (Grok Build 1.0.3 · workflows killed)
+> **Pinned release:** [v2.0.0](https://github.com/VeigaPunk/grok-build-config-builder/releases/tag/v2.0.0) · catalog **2.0.2** (Grok Build 1.0.67 · workflows killed)
 
 Titanium profiles are the sensible defaults. **Grok** ships `Titanium · xbgst + livepatch ban` (always-approve, **grok-4.5**, xbgst-stack, GP/explore toggles off, **workflows killed**).
 
@@ -22,27 +22,32 @@ Grok 4.6 is in the catalog as an **unverified** opt-in (`Titanium · grok-4.6 (u
 
 - **App (Vercel):** TanStack Start + React 19 + Tailwind v4 · Nitro `vercel` preset
 - **GitHub Pages:** static multi-product hub in `pages-multi/`
-- **Schemas:** pure field catalogs for Grok / Codex / OpenCode under `public/schemas/`
+- **Schemas:** pure field catalogs for Grok / Codex / OpenCode under `pages-multi/static/schemas/`, read by both sites
+- **Generator:** `pages-multi/static/generate.js` builds every config, env, launch and Markdown output for both sites
 
 ## Run
 
 ```bash
-sh startup.sh
+npm ci
+sh startup.sh         # background dev server on :8080 (PORT=… to change), log in .cache/startup.log
 # or
-npm run dev   # 0.0.0.0:8080
+npm run dev           # foreground, 0.0.0.0:8080
 ```
 
 ```bash
 npm run build      # Vercel output in .vercel/output
-npm run typecheck
+npm test           # every preset and output of the generator
+npm run check      # typecheck, lint, test and build, as in CI
 ```
 
 ## Layout
 
 ```
 src/                  # React hub + product builders
-public/schemas/       # Grok / Codex / OpenCode schemas
 pages-multi/          # Static multi-product site (GitHub Pages)
+  static/schemas/     # Grok / Codex / OpenCode schemas
+  static/generate.js  # Patch generator shared by both sites
+scripts/              # Generator checks, migrations, browser smoke
 CHANGELOG.md          # Version history
 ```
 

@@ -87,17 +87,8 @@ file correct for the app you are building.
 7. **No secrets in the file** that shouldn't live in the workspace snapshot.
 8. **Do not delete** the file when cleaning up or re-scaffolding.
 
-Example shape (write this yourself; adjust when your start path changes):
-
-```sh
-#!/bin/sh
-set -eu
-cd /workspace
-if curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8080/; then
-  exit 0
-fi
-npm run dev >>/tmp/app-startup.log 2>&1 &
-```
+The current script is `startup.sh`: it probes the app, starts `npm run dev` in the
+background, logs to `.cache/startup.log`, and exits non-zero if the server never answers.
 
 When you start the dev server during a turn, write/update `startup.sh` first,
 then run `sh /workspace/startup.sh` (or the same commands it contains) so
@@ -106,10 +97,8 @@ revive and live work stay identical.
 ### What is already here
 
 - **`package.json`** + **`node_modules/`** — deps **preinstalled**. Avoid
-  `npm install` unless you truly need a new package. The full inventory in
-  `package.json` is fair game (`date-fns`, `tw-animate-css`,
-  `class-variance-authority`, `@tanstack/react-table`, …) — check it before
-  assuming something is missing.
+  `npm install` unless you truly need a new package. Check `package.json`
+  before assuming something is missing.
 - **agent-browser** — installed for **you** to open and exercise the
   running app (see §3). **Never use Playwright** — agent-browser is the only browser QA tool.
 - **`screenshots/`** — write agent QA screenshots here (never under `/tmp`).
@@ -226,9 +215,8 @@ examples in the `neon` and `auth` skills.
 
 ### Stack (high level)
 
-React 19, TypeScript, Vite 8, TanStack Start / Router / Query / Table, Tailwind
-v4, core Radix set, zustand, zod + react-hook-form, lucide, sonner, cmdk, vaul,
-recharts. Data + auth: Postgres (`pg` + PGLite fallback) + self-hosted Better
+React 19, TypeScript, Vite 8, TanStack Start / Router, Tailwind v4, lucide,
+sonner. Data + auth: Postgres (`pg` + PGLite fallback) + self-hosted Better
 Auth federated to the shared Grok auth broker (Google, X; plus optional local
 email/password), pre-wired in `src/lib` — see "Data & auth" below.
 
