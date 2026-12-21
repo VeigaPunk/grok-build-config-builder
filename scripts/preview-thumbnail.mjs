@@ -5,10 +5,11 @@
  */
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const url = process.argv[2] || "http://127.0.0.1:8080/";
-const outPng = process.argv[3] || "/workspace/screenshots/preview-thumbnail.png";
+const outPng = process.argv[3] || fileURLToPath(new URL("../screenshots/preview-thumbnail.png", import.meta.url));
 mkdirSync(dirname(outPng), { recursive: true });
 
 function ab(args) {
