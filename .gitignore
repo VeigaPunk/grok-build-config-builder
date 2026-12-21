@@ -21,9 +21,6 @@ screenshots/*.png
 .grok/
 vendor/
 
-# Rust
-rust-server/target/
-**/target/
 dist-static/
 
 # Deploy scratch payloads (never commit)
