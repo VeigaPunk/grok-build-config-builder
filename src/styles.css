@@ -5,28 +5,28 @@
    pages-multi/static/styles.css (the GitHub Pages deploy). */
 @font-face {
   font-family: "JetBrainsMonoNL Nerd Font Mono";
-  src: url("https://cdn.jsdelivr.net/gh/ryanoasis/nerd-fonts@v3.3.0/patched-fonts/JetBrainsMono/NoLigatures/Regular/JetBrainsMonoNLNerdFontMono-Regular.ttf") format("truetype");
+  src: url("/fonts/jbmono-nl-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "JetBrainsMonoNL Nerd Font Mono";
-  src: url("https://cdn.jsdelivr.net/gh/ryanoasis/nerd-fonts@v3.3.0/patched-fonts/JetBrainsMono/NoLigatures/Medium/JetBrainsMonoNLNerdFontMono-Medium.ttf") format("truetype");
+  src: url("/fonts/jbmono-nl-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "JetBrainsMonoNL Nerd Font Mono";
-  src: url("https://cdn.jsdelivr.net/gh/ryanoasis/nerd-fonts@v3.3.0/patched-fonts/JetBrainsMono/NoLigatures/SemiBold/JetBrainsMonoNLNerdFontMono-SemiBold.ttf") format("truetype");
+  src: url("/fonts/jbmono-nl-600.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "JetBrainsMonoNL Nerd Font Mono";
-  src: url("https://cdn.jsdelivr.net/gh/ryanoasis/nerd-fonts@v3.3.0/patched-fonts/JetBrainsMono/NoLigatures/Bold/JetBrainsMonoNLNerdFontMono-Bold.ttf") format("truetype");
+  src: url("/fonts/jbmono-nl-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
