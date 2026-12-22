@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Scan only src/, so a word in a README or script cannot change the stylesheet. */
+@import "tailwindcss" source("./");
 @import "tw-animate-css";
 
 /* JetBrains Mono NL Nerd Font — monospace-first identity, same stack as
