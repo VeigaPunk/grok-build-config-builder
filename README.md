@@ -40,6 +40,9 @@ npm test           # every preset and output of the generator
 npm run check      # typecheck, lint, test and build, as in CI
 ```
 
+`lru-cache` is in `devDependencies` only so that `npm ci` accepts the lockfile on both
+npm 10 (Node 22) and npm 11 (Node 24).
+
 ## Layout
 
 ```
