@@ -48,6 +48,8 @@ pages-multi/          # Static multi-product site (GitHub Pages)
   static/schemas/     # Grok / Codex / OpenCode schemas
   static/generate.js  # Patch generator shared by both sites
 scripts/              # Generator checks, migrations, browser smoke
+vercel-*/, rust-server/  # Seven frozen files that the deployed Codex and OpenCode Vercel
+                      # pages load through jsDelivr; delete once those are redeployed
 CHANGELOG.md          # Version history
 ```
 

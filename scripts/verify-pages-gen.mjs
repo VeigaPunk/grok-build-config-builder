@@ -129,5 +129,18 @@ for (const [a, b] of [
 ])
   check(a, `identical to ${b}`, read(a) === read(b));
 
+// The Codex and OpenCode pages on Vercel were deployed as shells that load these from this
+// repository's main branch through jsDelivr. Deleting one breaks a live page.
+for (const path of [
+  "rust-server/static/styles.css",
+  "vercel-codex/index.html",
+  "vercel-opencode/index.html",
+  "vercel-static/codex-schema.json",
+  "vercel-static/opencode-schema.json",
+  "vercel-static/static/codex-app.js",
+  "vercel-static/static/opencode-app.js",
+])
+  check(path, "is kept for the deployed Vercel pages", !attempt(() => read(path)).error);
+
 console.log(`${checks} checks, ${failures} failures`);
 process.exit(failures ? 1 : 0);

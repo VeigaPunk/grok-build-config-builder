@@ -17,7 +17,7 @@
 - Checks run on pull requests and before every Pages deploy
 
 **Removed**
-- The unused Rust server, the old `vercel-*` site copies and committed deploy payloads
+- The unused Rust server, the old `vercel-*` site copies and committed deploy payloads, except seven files the deployed Vercel pages still load through jsDelivr
 - 34 unused runtime dependencies
 
 ## 2026-12-21
