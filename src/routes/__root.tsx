@@ -34,7 +34,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "canonical", href: SITE_URL },
-      { rel: "preconnect", href: "https://cdn.jsdelivr.net", crossOrigin: "anonymous" },
+      { rel: "preload", as: "font", type: "font/woff2", href: "/fonts/jbmono-nl-400.woff2", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
