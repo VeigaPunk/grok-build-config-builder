@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ChevronDown,
@@ -923,47 +923,4 @@ function productLinks(product: string) {
     );
   }
   return null;
-}
-
-/** Client-only loader wrapper when schema is fetched async */
-export function ConfigAppLoader({ product }: { product: ProductId }) {
-  const [schema, setSchema] = useState<ProductSchema | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/schemas/${product}.json`);
-        if (!res.ok) throw new Error(`Failed to load schema (${res.status})`);
-        const data = (await res.json()) as ProductSchema;
-        if (!cancelled) setSchema(data);
-      } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [product]);
-
-  if (error) {
-    return (
-      <div className="mx-auto max-w-lg px-6 py-24 text-center">
-        <h1 className="text-lg font-semibold">Could not load schema</h1>
-        <p className="mt-2 text-sm text-fg-muted">{error}</p>
-        <Link to="/" className="mt-6 inline-block text-sm underline">
-          Back to hub
-        </Link>
-      </div>
-    );
-  }
-  if (!schema) {
-    return (
-      <div className="mx-auto max-w-lg px-6 py-24 text-center text-fg-muted">
-        Loading {product} schema…
-      </div>
-    );
-  }
-  return <ConfigApp product={product} schema={schema} />;
 }

@@ -13,7 +13,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -40,6 +44,8 @@ jobs:
           cp -a pages-multi/. dist-pages/
           # SPA-ish 404 fallback to hub
           cp dist-pages/index.html dist-pages/404.html
+          # GitHub Pages must serve the files as they are
+          touch dist-pages/.nojekyll
           # docs
           mkdir -p dist-pages/docs
           if [ -f grok-build-cli-config-reference.md ]; then
@@ -47,9 +53,7 @@ jobs:
           fi
           find dist-pages -type f | head -40
 
-      - name: Publish to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist-pages
-          force_orphan: true
+      - name: Publish to gh-pages (no push when nothing changed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh scripts/publish-pages.sh dist-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"

@@ -49,15 +49,19 @@
   --radius-xl: 24px;
   --font: "JetBrainsMonoNL Nerd Font Mono", "JetBrains Mono NL", ui-monospace, monospace;
   --mono: "JetBrainsMonoNL Nerd Font Mono", "JetBrains Mono NL", ui-monospace, monospace;
+  --header-h: 60px;
   --shadow: 0 8px 30px color-mix(in oklab, #000 35%, transparent);
 }
 
+@media (max-width: 639px) { :root { --header-h: 90px; } }
+
 *, *::before, *::after { box-sizing: border-box; border-color: var(--border); }
-html { color-scheme: dark; overflow-x: hidden; }
+html { color-scheme: dark; scroll-padding-top: var(--header-h); }
 body {
   margin: 0;
   min-height: 100dvh;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes body a scroll container and breaks position: sticky */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
@@ -186,14 +190,13 @@ h1 {
   gap: 8px;
   align-items: center;
 }
-.header-top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: flex-start;
-}
-.tabs { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+header.app .wrap { padding-block: 10px; }
+.header-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.header-bar .title { display: flex; align-items: baseline; gap: 12px; margin-right: auto; }
+.header-bar h1 { margin: 0; font-size: 16px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabs .btn { min-height: 36px; }
+.intro { margin-bottom: 24px; }
 
 main.wrap { padding-top: 24px; padding-bottom: 48px; }
 
@@ -211,7 +214,10 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
   .sidebar {
     display: block;
     position: sticky;
-    top: 9rem;
+    top: calc(var(--header-h) + 16px);
+    max-height: calc(100dvh - var(--header-h) - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
     align-self: start;
   }
 }

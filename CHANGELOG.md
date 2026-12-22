@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+- Static site: the env, launch and Markdown outputs are complete; `Download .md` used to save a 6-byte placeholder
+- Static site: every Grok preset emits `[workflows] enabled = false` and `GROK_WORKFLOWS=0`
+- "Include all" on Grok produced invalid TOML (`[model.<id>]`); the table now carries the model id
+- OpenCode env: `OPENCODE_DISABLE_*` is exported only when the feature is off, `OPENCODE_AUTO_SHARE` only for `auto`, and `OPENCODE_PERMISSION` is inline JSON
+- Env values and launch flags are shell-quoted, so `$` and backticks stay literal
+- The page header sticks while scrolling and takes one row on desktop
+- `startup.sh` works from any checkout, logs to `.cache/`, and fails when the server does not come up
+
+**Changed**
+- One generator and one set of schemas serve both sites
+- Codex: removed the `Titanium YOLO` preset, which generated exactly the same config as `Titanium`
+- Checks run on pull requests and before every Pages deploy
+
+**Removed**
+- The unused Rust server, the old `vercel-*` site copies and committed deploy payloads, except seven files the deployed Vercel pages still load through jsDelivr
+- 34 unused runtime dependencies
+
+## 2026-12-21
+
+- Grok launch command, field labels, live search and keyboard focus fixed in the static builders
+
+## 2026-10-25
+
+- Grok catalog updated to Grok Build 1.0.67; switches named for screen readers; page metadata added
+
 ## 2.0.2 — 2026-08-14
 
 ### Workflows killed (not supported)

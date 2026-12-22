@@ -5,12 +5,20 @@ on:
   push:
     branches: [main]
 
+# One production deploy at a time; a newer push replaces the one still waiting.
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     # Set these repository secrets after importing the project on Vercel once:
     #   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
     # Or skip this workflow and use Vercel's GitHub integration (recommended).
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -6,11 +6,12 @@
  */
 import { mkdirSync, existsSync, statSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 
 const url = process.argv[2] || "http://127.0.0.1:8080/";
-const outPng = process.argv[3] || "/workspace/screenshots/app-builder-preview.png";
+const outPng = process.argv[3] || fileURLToPath(new URL("../screenshots/app-builder-preview.png", import.meta.url));
 const timeoutMs = Number(process.env.BROWSER_SMOKE_TIMEOUT_MS || 90000);
 const session = process.env.SMOKE_SESSION || `smoke-${randomBytes(4).toString("hex")}`;
 
@@ -127,7 +128,9 @@ try {
 } catch (err) {
   try {
     ab(["close"]);
-  } catch {}
+  } catch {
+    // The session may never have opened; report the original error.
+  }
   console.error(
     JSON.stringify({ ok: false, url, error: String(err?.message || err), tool: "agent-browser", session }, null, 2),
   );
