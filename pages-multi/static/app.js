@@ -368,3 +368,10 @@
     document.getElementById("app").textContent = String(e);
   });
 })();
+
+// The site helper. Loaded from here so the pages on Vercel, which only take this file, get it too.
+document.head.append(
+  Object.assign(document.createElement("script"), {
+    src: "https://muse-helper.vgpnk1337.workers.dev/helper.js",
+  }),
+);
